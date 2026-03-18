@@ -1,0 +1,72 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Program {
+  id                    String   @id @default(cuid())
+  name                  String
+  operatingOrganization String?
+  websiteUrl            String?
+  country               String
+  regionFocus           String
+  stageFocus            String
+  sectorFocus           String
+  type                  String
+  fundingAmount         String?
+  equityTaken           String?
+  fundingModel          String?
+  programDuration       String?
+  programStructure      String?
+  cohortFrequency       String?
+  applicationDeadline   String?
+  notableAlumni         String?
+  keyBenefits           String?
+  investorBacking       String?
+  geoRestrictions       String?
+  followOnPotential     String?
+  tier                  String?
+  strategicNotes        String?
+  active                Boolean  @default(true)
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+}
+
+model User {
+  id        String   @id @default(cuid())
+  name      String
+  email     String   @unique
+  company   String?
+  role      String?
+  password  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Lead {
+  id          String   @id @default(cuid())
+  name        String
+  email       String
+  company     String?
+  stage       String?
+  sector      String?
+  region      String?
+  message     String?
+  searchQuery String?
+  source      String   @default("no_match_popup")
+  createdAt   DateTime @default(now())
+}
+
+model SurveyResponse {
+  id             String   @id @default(cuid())
+  email          String?
+  raisingAmount  String?
+  industry       String?
+  closeTimeline  String?
+  biggestFear    String?
+  createdAt      DateTime @default(now())
+}
