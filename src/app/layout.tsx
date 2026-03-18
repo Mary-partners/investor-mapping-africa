@@ -24,7 +24,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`${geist.variable} font-sans antialiased bg-gray-50 text-gray-900`}>
+      <body className={`${geist.variable} font-sans antialiased bg-white text-gray-900`}>
         <Header />
         <main className="min-h-screen">{children}</main>
         <Footer />

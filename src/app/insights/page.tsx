@@ -1,354 +1,133 @@
-import { prisma } from "@/lib/db";
+import Link from "next/link";
 
-export const dynamic = "force-dynamic";
+const TOP10 = [
+  { rank: 1, name: "Y Combinator (African cohorts)", funding: "$2B+", alumni: "Paystack ($200M acq), Flutterwave ($3B)", metric: "Highest exit value per cohort", verdict: "Gold standard but reduced Africa focus" },
+  { rank: 2, name: "AUC Venture Lab (V-Lab)", funding: "$356M+", alumni: "Swvl (Nasdaq IPO/unicorn), Klickit", metric: "Africa's first Nasdaq unicorn from accelerator", verdict: "Egypt's premier; deep tech + fintech" },
+  { rank: 3, name: "Google for Startups: Africa", funding: "$300M+", alumni: "153 startups across 17 countries", metric: "Highest alumni count; equity-free", verdict: "Best ROI for founders (no dilution)" },
+  { rank: 4, name: "CcHub (Co-Creation Hub)", funding: "$200M+", alumni: "LifeBank, BudgIT, Autochek", metric: "10,000+ innovator network", verdict: "Nigeria's ecosystem anchor" },
+  { rank: 5, name: "MEST (Meltwater Foundation)", funding: "$100M+", alumni: "Meqasa, Kudobuzz, Cowtribe", metric: "Education-to-investment pipeline", verdict: "Best for first-time founders" },
+  { rank: 6, name: "Techstars Lagos (ARM Labs)", funding: "$80M+", alumni: "Multiple fintech exits in pipeline", metric: "10,000+ global Techstars mentors", verdict: "Strongest global network from Lagos" },
+  { rank: 7, name: "Flat6Labs (Cairo + Tunis)", funding: "$50M+", alumni: "100+ Tunis startups; $15M+ follow-on", metric: "Best MENA/Gulf capital bridge", verdict: "Premier North African accelerator" },
+  { rank: 8, name: "Ventures Platform", funding: "$50M+", alumni: "Shuttlers, Helium Health, Termii", metric: "Highest follow-on rate (Nigeria)", verdict: "Best for Nigeria-focused founders" },
+  { rank: 9, name: "Grindstone (Knife Capital)", funding: "$40M+", alumni: "Multiple SA tech exits", metric: "Only VC-run 12-month program", verdict: "Best Series A prep in Southern Africa" },
+  { rank: 10, name: "Founders Factory Africa", funding: "$30M+", alumni: "Standard Bank distribution partners", metric: "Pan-African via Standard Bank", verdict: "Best for corporate distribution" },
+];
 
-async function getInsightsData() {
-  const programs = await prisma.program.findMany({
-    where: { active: true },
-  });
+const GAPS = [
+  { title: "Series A Bridge Gap", priority: "Critical", desc: "Few programs prepare startups for Series A ($1M-$5M). Africa loses 60-70% of promising startups here.", who: "VCs, DFIs, corporate accelerators" },
+  { title: "Francophone Africa Coverage", priority: "Critical", desc: "Minimal coverage outside Senegal and Cameroon. 200M+ population underserved across 16 countries.", who: "DFIs, French govt (AFD/Proparco)" },
+  { title: "HealthTech Accelerators", priority: "High", desc: "Only Villgro Kenya focuses on health. No dedicated healthtech accelerator for West/North Africa. $259B market by 2030.", who: "Pharma companies, WHO, DFIs" },
+  { title: "Women-Focused at Scale", priority: "High", desc: "Women receive <3% of African VC. No program matches Catalyst Fund's scale specifically for women founders.", who: "Foundations, DFIs, corporates" },
+  { title: "Deep Tech / Hardware", priority: "Medium", desc: "Almost no accelerators support hardware, biotech, or deep tech outside AUC V-Lab (Egypt).", who: "Universities, DFIs, UNIDO" },
+  { title: "Rural & Non-Hub Regions", priority: "High", desc: "98% of accelerators in Lagos, Nairobi, Cape Town, Cairo, or Accra. Rest of continent excluded.", who: "Governments, telcos, virtual programs" },
+  { title: "Post-Acceleration Support", priority: "Medium", desc: "Most programs end after 3-6 months. No structured alumni support for ongoing challenges.", who: "Accelerators, ecosystem builders" },
+  { title: "Climate Tech at Growth", priority: "High", desc: "Early-stage climate programs exist but no growth-stage bridge to Series A+ climate finance.", who: "Climate funds, DFIs, carbon credit buyers" },
+];
 
-  // Tier breakdown
-  const tiers: Record<string, typeof programs> = { "Tier 1": [], "Tier 2": [], "Tier 3": [] };
-  programs.forEach((p) => {
-    if (p.tier && tiers[p.tier]) tiers[p.tier].push(p);
-  });
+const OPPORTUNITIES = [
+  { title: "Francophone Africa Accelerator", market: "16 countries, 200M+ pop", model: "Virtual-first; hubs in Dakar, Abidjan, Douala", cost: "$2M-$5M", impact: "Very High" },
+  { title: "Series A Readiness Program", market: "Post-seed startups ($500K-$2M)", model: "12-month: CFO-in-residence, governance, metrics", cost: "$3M-$5M", impact: "High" },
+  { title: "Pan-African HealthTech Accelerator", market: "HealthTech across Africa", model: "Hybrid; pharma sponsors; hospital partnerships", cost: "$5M-$10M", impact: "Very High" },
+  { title: "Women-Led Startup Fund", market: "Women founders across Africa", model: "Grant + equity hybrid; 50/50 gender-lens", cost: "$3M-$5M", impact: "High" },
+  { title: "Secondary Cities Virtual Accelerator", market: "Outside Lagos/Nairobi/CT/Cairo/Accra", model: "Fully virtual; mobile-first curriculum", cost: "$1M-$2M", impact: "Very High" },
+  { title: "Climate-to-Growth Bridge", market: "Climate post-seed, pre-Series A", model: "12-month; carbon credits, DFI debt", cost: "$5M-$10M", impact: "High" },
+  { title: "Africa SaaS Accelerator", market: "B2B SaaS across Africa", model: "Enterprise sales, pricing, multi-market", cost: "$2M-$3M", impact: "Medium-High" },
+  { title: "Diaspora Founder Program", market: "African diaspora returning to build", model: "3-month immersion + capital + team", cost: "$1M-$2M", impact: "Medium" },
+];
 
-  // Region breakdown
-  const regions: Record<string, number> = {};
-  programs.forEach((p) => {
-    regions[p.regionFocus] = (regions[p.regionFocus] || 0) + 1;
-  });
+const STATS = [
+  { value: "382+", label: "Active Accelerators/Incubators" },
+  { value: "3,630+", label: "Startups Supported" },
+  { value: "$3.9B", label: "African VC Funding (2025)" },
+  { value: "$2.2B", label: "African VC Funding (2024)" },
+  { value: "$1.1B", label: "Climate Tech Funding (2025)" },
+  { value: "<3%", label: "Women's Share of VC" },
+  { value: "153", label: "Google for Startups Alumni" },
+  { value: "18,000+", label: "TEF Entrepreneurs Funded" },
+  { value: "$225M", label: "IFC Startup Catalyst Fund" },
+  { value: "73", label: "Nigeria Accelerators" },
+  { value: "44", label: "Kenya Accelerators" },
+  { value: "53", label: "South Africa Accelerators" },
+];
 
-  // Sector coverage
-  const sectors: Record<string, number> = {};
-  programs.forEach((p) => {
-    try {
-      JSON.parse(p.sectorFocus).forEach((s: string) => {
-        sectors[s] = (sectors[s] || 0) + 1;
-      });
-    } catch { /* skip */ }
-  });
-
-  // Top 10 by tier + follow-on potential
-  const top10 = programs
-    .filter((p) => p.tier === "Tier 1")
-    .sort((a, b) => {
-      const order = { High: 3, Medium: 2, Low: 1 };
-      return (order[b.followOnPotential as keyof typeof order] || 0) -
-        (order[a.followOnPotential as keyof typeof order] || 0);
-    })
-    .slice(0, 10);
-
-  return { programs, tiers, regions, sectors, top10 };
-}
-
-export default async function InsightsPage() {
-  const { tiers, regions, sectors, top10, programs } = await getInsightsData();
-
-  // Find underserved regions and sectors
-  const sortedRegions = Object.entries(regions).sort((a, b) => a[1] - b[1]);
-  const sortedSectors = Object.entries(sectors).sort((a, b) => a[1] - b[1]);
-
+export default function InsightsPage() {
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold text-[#1B2A4A]">Ecosystem Insights</h1>
-        <p className="text-gray-600 mt-2">
-          Classification framework, capital pathways, and gap analysis for Africa&apos;s
-          startup support ecosystem.
-        </p>
-      </div>
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+      <h1 className="text-3xl font-bold text-[#0f172a]">Ecosystem Insights & Analysis</h1>
+      <p className="text-gray-500 mt-2 mb-10">Data-driven intelligence on Africa&apos;s startup support ecosystem.</p>
 
-      {/* Classification Tiers */}
-      <section className="mb-12">
-        <h2 className="text-xl font-bold text-[#1B2A4A] mb-6">
-          Classification Framework
-        </h2>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <TierCard
-            tier="Tier 1"
-            subtitle="Capital-Heavy Accelerators"
-            description="High funding ($50K+), strong investor networks, proven track record of funded alumni. These are the gold standard for startups seeking significant capital."
-            count={tiers["Tier 1"].length}
-            programs={tiers["Tier 1"].slice(0, 5)}
-            color="amber"
-          />
-          <TierCard
-            tier="Tier 2"
-            subtitle="Grant-Based / Donor-Backed"
-            description="Non-dilutive funding, DFI/donor backed, strong for early-stage and impact-focused startups. Lower equity risk, good for validation."
-            count={tiers["Tier 2"].length}
-            programs={tiers["Tier 2"].slice(0, 5)}
-            color="blue"
-          />
-          <TierCard
-            tier="Tier 3"
-            subtitle="Ecosystem Builders"
-            description="Low or no capital, but high network value. Best for founders seeking mentorship, community, and market access over direct funding."
-            count={tiers["Tier 3"].length}
-            programs={tiers["Tier 3"].slice(0, 5)}
-            color="gray"
-          />
-        </div>
-      </section>
-
-      {/* Capital Pathway Map */}
-      <section className="mb-12">
-        <h2 className="text-xl font-bold text-[#1B2A4A] mb-6">
-          Capital Pathway Map
-        </h2>
-        <div className="bg-white rounded-lg border border-gray-200 p-6">
-          <p className="text-sm text-gray-600 mb-6">
-            How a typical African startup moves through the funding ecosystem:
-          </p>
-          <div className="flex flex-col md:flex-row items-stretch gap-4">
-            {[
-              {
-                stage: "Idea Stage",
-                programs: "Incubators, Fellowships",
-                funding: "$0 - $10K",
-                examples: "Innovation hubs, University programs, Hackathons",
-                color: "bg-gray-50 border-gray-200",
-              },
-              {
-                stage: "Pre-seed",
-                programs: "Grant Programs, Tier 3 Accelerators",
-                funding: "$10K - $50K",
-                examples: "Tony Elumelu Foundation, DFI grants, Local incubators",
-                color: "bg-blue-50 border-blue-200",
-              },
-              {
-                stage: "Seed",
-                programs: "Tier 1 & 2 Accelerators",
-                funding: "$50K - $500K",
-                examples: "Y Combinator, Techstars, Flat6Labs, MEST",
-                color: "bg-amber-50 border-amber-200",
-              },
-              {
-                stage: "Post-Accelerator",
-                programs: "Angel Networks, Seed VCs",
-                funding: "$500K - $2M",
-                examples: "Launch Africa, Ventures Platform, Kepple Africa",
-                color: "bg-green-50 border-green-200",
-              },
-              {
-                stage: "Growth / Series A+",
-                programs: "Growth VCs, DFIs",
-                funding: "$2M+",
-                examples: "TLcom, Partech, IFC, Novastar",
-                color: "bg-purple-50 border-purple-200",
-              },
-            ].map((step, i) => (
-              <div key={step.stage} className="flex-1 flex flex-col">
-                <div className={`${step.color} border rounded-lg p-4 flex-1`}>
-                  <div className="flex items-center gap-2 mb-2">
-                    <span className="w-6 h-6 bg-[#1B2A4A] text-white rounded-full flex items-center justify-center text-xs font-bold">
-                      {i + 1}
-                    </span>
-                    <h3 className="font-semibold text-sm text-[#1B2A4A]">{step.stage}</h3>
-                  </div>
-                  <p className="text-xs text-gray-600 font-medium">{step.programs}</p>
-                  <p className="text-xs text-[#D4A843] font-semibold mt-1">{step.funding}</p>
-                  <p className="text-xs text-gray-500 mt-2">{step.examples}</p>
-                </div>
-                {i < 4 && (
-                  <div className="hidden md:flex justify-center py-1">
-                    <span className="text-gray-300 text-lg">&rarr;</span>
-                  </div>
-                )}
-              </div>
-            ))}
+      {/* Stats Grid */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 mb-14">
+        {STATS.map((s) => (
+          <div key={s.label} className="bg-gray-50 rounded-xl p-4 text-center">
+            <p className="text-2xl font-bold text-[#1B2A4A]">{s.value}</p>
+            <p className="text-xs text-gray-500 mt-1">{s.label}</p>
           </div>
-        </div>
-      </section>
+        ))}
+      </div>
 
       {/* Top 10 */}
-      <section className="mb-12">
-        <h2 className="text-xl font-bold text-[#1B2A4A] mb-6">
-          Top 10 Most Valuable Accelerators
-        </h2>
-        <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="bg-gray-50 border-b border-gray-200 text-left text-gray-500">
-                <th className="px-4 py-3 font-medium">#</th>
-                <th className="px-4 py-3 font-medium">Program</th>
-                <th className="px-4 py-3 font-medium">Country</th>
-                <th className="px-4 py-3 font-medium">Funding</th>
-                <th className="px-4 py-3 font-medium">Follow-on</th>
-                <th className="px-4 py-3 font-medium">Insight</th>
+      <h2 className="text-xl font-bold text-[#0f172a] mb-4">Top 10 Most Valuable Accelerators by Funding Outcomes</h2>
+      <div className="table-wrap mb-14">
+        <table className="data-table">
+          <thead><tr><th>#</th><th>Program</th><th>Alumni Funding</th><th>Notable Alumni / Exits</th><th>Key Metric</th><th>Verdict</th></tr></thead>
+          <tbody>
+            {TOP10.map((p) => (
+              <tr key={p.rank}>
+                <td className="font-bold text-[#D4A843]">{p.rank}</td>
+                <td className="font-medium text-[#0f172a] whitespace-nowrap">{p.name}</td>
+                <td className="whitespace-nowrap font-semibold">{p.funding}</td>
+                <td className="text-xs max-w-xs">{p.alumni}</td>
+                <td className="text-xs max-w-xs">{p.metric}</td>
+                <td className="text-xs max-w-xs font-medium">{p.verdict}</td>
               </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-100">
-              {top10.map((p, i) => (
-                <tr key={p.id} className="hover:bg-gray-50">
-                  <td className="px-4 py-3 font-bold text-[#D4A843]">{i + 1}</td>
-                  <td className="px-4 py-3 font-medium text-[#1B2A4A]">{p.name}</td>
-                  <td className="px-4 py-3 text-gray-600">{p.country}</td>
-                  <td className="px-4 py-3">{p.fundingAmount || "—"}</td>
-                  <td className="px-4 py-3">
-                    <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${
-                      p.followOnPotential === "High"
-                        ? "bg-green-100 text-green-700"
-                        : "bg-yellow-100 text-yellow-700"
-                    }`}>
-                      {p.followOnPotential}
-                    </span>
-                  </td>
-                  <td className="px-4 py-3 text-xs text-gray-500 max-w-xs truncate">
-                    {p.strategicNotes || "—"}
-                  </td>
-                </tr>
-              ))}
-              {top10.length === 0 && (
-                <tr>
-                  <td colSpan={6} className="px-4 py-8 text-center text-gray-400">
-                    No Tier 1 programs available yet
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      {/* Ecosystem Gaps */}
-      <section className="mb-12">
-        <h2 className="text-xl font-bold text-[#1B2A4A] mb-6">
-          Ecosystem Gaps & Opportunities
-        </h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="bg-white rounded-lg border border-gray-200 p-6">
-            <h3 className="font-semibold text-[#1B2A4A] mb-4">
-              Regional Coverage ({programs.length} programs)
-            </h3>
-            <div className="space-y-3">
-              {sortedRegions.map(([region, count]) => (
-                <div key={region}>
-                  <div className="flex justify-between text-sm mb-1">
-                    <span className="text-gray-700">{region}</span>
-                    <span className="font-medium">{count}</span>
-                  </div>
-                  <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
-                    <div
-                      className="h-full bg-[#1B2A4A] rounded-full"
-                      style={{ width: `${(count / programs.length) * 100}%` }}
-                    />
-                  </div>
-                </div>
-              ))}
-            </div>
-            <p className="text-xs text-gray-500 mt-4 italic">
-              Underserved regions represent opportunities for new program launches.
-            </p>
-          </div>
-
-          <div className="bg-white rounded-lg border border-gray-200 p-6">
-            <h3 className="font-semibold text-[#1B2A4A] mb-4">
-              Sector Coverage
-            </h3>
-            <div className="space-y-3">
-              {sortedSectors.slice(0, 10).map(([sector, count]) => (
-                <div key={sector}>
-                  <div className="flex justify-between text-sm mb-1">
-                    <span className="text-gray-700">{sector}</span>
-                    <span className="font-medium">{count}</span>
-                  </div>
-                  <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
-                    <div
-                      className="h-full bg-[#D4A843] rounded-full"
-                      style={{ width: `${(count / programs.length) * 100}%` }}
-                    />
-                  </div>
-                </div>
-              ))}
-            </div>
-            <p className="text-xs text-gray-500 mt-4 italic">
-              Sectors with fewer programs may represent whitespace for new accelerators.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* Key Insights */}
-      <section>
-        <h2 className="text-xl font-bold text-[#1B2A4A] mb-6">
-          Strategic Observations
-        </h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {[
-            {
-              title: "West & East Africa dominate program density",
-              detail: "Nigeria, Kenya, South Africa, and Egypt host 60%+ of all programs. Francophone and Lusophone Africa remain significantly underserved.",
-            },
-            {
-              title: "Fintech oversaturation, climate underfunded",
-              detail: "While fintech accelerators are abundant, climate, agritech, and healthtech programs are scarce relative to the opportunity size.",
-            },
-            {
-              title: "Grant-to-equity pipeline gap",
-              detail: "Many founders receive grant funding but lack a clear path to equity-based acceleration. The Tier 2 to Tier 1 transition is the biggest drop-off.",
-            },
-            {
-              title: "Virtual programs expanding access",
-              detail: "Post-COVID, many programs shifted to hybrid/virtual, democratizing access for founders outside major hubs like Lagos, Nairobi, and Cape Town.",
-            },
-          ].map((insight) => (
-            <div
-              key={insight.title}
-              className="bg-white rounded-lg border border-gray-200 p-5"
-            >
-              <h3 className="font-semibold text-[#1B2A4A] text-sm">{insight.title}</h3>
-              <p className="text-sm text-gray-600 mt-2">{insight.detail}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-    </div>
-  );
-}
-
-function TierCard({
-  tier,
-  subtitle,
-  description,
-  count,
-  programs,
-  color,
-}: {
-  tier: string;
-  subtitle: string;
-  description: string;
-  count: number;
-  programs: { id: string; name: string; country: string }[];
-  color: string;
-}) {
-  const colorMap: Record<string, string> = {
-    amber: "border-amber-200 bg-amber-50",
-    blue: "border-blue-200 bg-blue-50",
-    gray: "border-gray-200 bg-gray-50",
-  };
-
-  return (
-    <div className={`rounded-lg border-2 p-6 ${colorMap[color]}`}>
-      <div className="flex items-center justify-between mb-3">
-        <h3 className="font-bold text-[#1B2A4A]">{tier}</h3>
-        <span className="text-2xl font-bold text-[#1B2A4A]">{count}</span>
-      </div>
-      <p className="text-sm font-medium text-gray-700 mb-2">{subtitle}</p>
-      <p className="text-xs text-gray-600 mb-4">{description}</p>
-      {programs.length > 0 && (
-        <div>
-          <p className="text-xs font-medium text-gray-500 mb-2">Examples:</p>
-          <ul className="space-y-1">
-            {programs.map((p) => (
-              <li key={p.id} className="text-xs text-gray-700">
-                {p.name} <span className="text-gray-400">({p.country})</span>
-              </li>
             ))}
-          </ul>
-        </div>
-      )}
+          </tbody>
+        </table>
+      </div>
+
+      {/* Gaps */}
+      <h2 className="text-xl font-bold text-[#0f172a] mb-4">Gaps in the African Accelerator Ecosystem</h2>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-14">
+        {GAPS.map((g) => (
+          <div key={g.title} className="card">
+            <div className="flex items-start justify-between gap-2 mb-2">
+              <h3 className="font-semibold text-sm text-[#0f172a]">{g.title}</h3>
+              <span className={`badge shrink-0 ${g.priority === "Critical" ? "badge-red" : g.priority === "High" ? "badge-gold" : "badge-blue"}`}>{g.priority}</span>
+            </div>
+            <p className="text-xs text-gray-500 leading-relaxed">{g.desc}</p>
+            <p className="text-xs text-gray-400 mt-2"><span className="font-medium">Should address:</span> {g.who}</p>
+          </div>
+        ))}
+      </div>
+
+      {/* Opportunities */}
+      <h2 className="text-xl font-bold text-[#0f172a] mb-4">Opportunities for Building New Programs</h2>
+      <div className="table-wrap mb-14">
+        <table className="data-table">
+          <thead><tr><th>Opportunity</th><th>Target Market</th><th>Suggested Model</th><th>Est. Cost</th><th>Impact</th></tr></thead>
+          <tbody>
+            {OPPORTUNITIES.map((o) => (
+              <tr key={o.title}>
+                <td className="font-medium text-[#0f172a] whitespace-nowrap">{o.title}</td>
+                <td className="text-xs max-w-xs">{o.market}</td>
+                <td className="text-xs max-w-xs">{o.model}</td>
+                <td className="whitespace-nowrap">{o.cost}</td>
+                <td><span className={`badge ${o.impact === "Very High" ? "badge-gold" : o.impact === "High" ? "badge-blue" : "badge-gray"}`}>{o.impact}</span></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      {/* CTA */}
+      <div className="bg-[#1B2A4A] rounded-2xl p-8 text-white text-center">
+        <h3 className="text-xl font-bold">Want a Custom Ecosystem Report?</h3>
+        <p className="text-gray-300 text-sm mt-2 max-w-lg mx-auto">CFO Innovation Partners produces bespoke ecosystem analysis for VCs, DFIs, and advisory firms. Custom data, custom geography, custom sector.</p>
+        <Link href="/fundraising-support" className="inline-block mt-4 bg-[#D4A843] text-[#0f172a] px-5 py-2.5 rounded-lg font-semibold text-sm">
+          Get in Touch
+        </Link>
+      </div>
     </div>
   );
 }
